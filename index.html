@@ -49,10 +49,12 @@
   <script>
     const topic = "curso/esp32_abc123/led";
 
-    const client = mqtt.connect(
-      "wss://test.mosquitto.org:8080/mqtt",
-      { connectTimeout: 10000, reconnectPeriod: 3000 }
-    );
+    
+const client = mqtt.connect(
+  "wss://test.mosquitto.org:8081/mqtt",
+  { connectTimeout: 15000, reconnectPeriod: 3000 }
+);
+
 
     const status = document.getElementById("status");
     const on = document.getElementById("on");
