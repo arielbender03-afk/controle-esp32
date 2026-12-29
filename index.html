@@ -1,0 +1,90 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Controle do ESP32</title>
+  <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      text-align: center;
+      background: #101827;
+      color: white;
+      padding: 30px 15px;
+    }
+    main {
+      max-width: 380px;
+      margin: 40px auto;
+      padding: 24px;
+      background: #1e293b;
+      border-radius: 18px;
+    }
+    button {
+      width: 100%;
+      padding: 18px;
+      margin: 10px 0;
+      border: 0;
+      border-radius: 12px;
+      color: white;
+      font-size: 18px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    #on { background: #16a34a; }
+    #off { background: #dc2626; }
+    button:disabled { opacity: .45; }
+    #status { color: #fbbf24; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Controle ESP32</h1>
+    <p id="status">Conectando ao MQTT...</p>
+    <button id="on" disabled>LIGAR LED</button>
+    <button id="off" disabled>DESLIGAR LED</button>
+  </main>
+
+  <script>
+    const topic = "curso/esp32_abc123/led";
+
+    const client = mqtt.connect(
+      "wss://test.mosquitto.org:8081/mqtt",
+      { connectTimeout: 10000, reconnectPeriod: 3000 }
+    );
+
+    const status = document.getElementById("status");
+    const on = document.getElementById("on");
+    const off = document.getElementById("off");
+
+    client.on("connect", () => {
+      status.textContent = "Conectado! Pode controlar o LED.";
+      on.disabled = false;
+      off.disabled = false;
+    });
+
+    client.on("error", () => {
+      status.textContent = "Erro na conexão MQTT.";
+    });
+
+    client.on("offline", () => {
+      status.textContent = "Desconectado. Tentando reconectar...";
+      on.disabled = true;
+      off.disabled = true;
+    });
+
+    function sendCommand(message) {
+      if (!client.connected) return;
+      client.publish(topic, message, { qos: 0 }, (err) => {
+        status.textContent = err
+          ? "Falha ao enviar comando."
+          : "Comando enviado: " + message;
+      });
+    }
+
+    on.addEventListener("click", () => sendCommand("LIGAR"));
+    off.addEventListener("click", () => sendCommand("DESLIGAR"));
+  </script>
+</body>
+</html>
